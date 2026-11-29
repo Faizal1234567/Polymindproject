@@ -1,0 +1,11 @@
+streamlit
+pandas
+numpy
+bcrypt
+sqlalchemy
+requests
+python-dotenv
+openai
+reportlab
+python-docx
+
