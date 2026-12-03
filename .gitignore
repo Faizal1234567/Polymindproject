@@ -9,6 +9,10 @@ testenv/
 venv/
 __pycache__/
 *.py[cod]
+*.db
+*.db-*
+conversation.pdf
+conversation.docx
 
 # Test and tool caches
 .pytest_cache/
@@ -19,3 +23,4 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
