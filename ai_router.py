@@ -2,10 +2,6 @@ import time
 from openai import RateLimitError
 from config import MODELS, FALLBACK, get_client
 
-# Create client dynamically
-client = get_client()
-
-
 # ============================================================
 # ✅ Bloom level classifier
 # ============================================================
@@ -29,20 +25,27 @@ def bloom_level(text: str):
 # ✅ Backoff Retry
 # ============================================================
 def backoff(fn, retries=4):
+    last_error = None
     for i in range(retries):
         try:
             return fn()
-        except RateLimitError:
+        except RateLimitError as exc:
+            last_error = exc
             time.sleep(2 ** i)
-    raise
+    raise last_error
 
 
 # ============================================================
 # ✅ Non-stream call
 # ============================================================
-def call_model(model: str, messages: list):
+def call_model(model: str, messages: list, attempted=None):
+    attempted = set() if attempted is None else attempted
+    if model in attempted:
+        return {"model": model, "ok": False, "text": "All configured fallback models failed."}
+    attempted.add(model)
+
     def do_call():
-        return client.chat.completions.create(
+        return get_client().chat.completions.create(
             model=model,
             messages=messages
         )
@@ -56,7 +59,7 @@ def call_model(model: str, messages: list):
             if v == model:
                 fb = FALLBACK.get(k)
                 if fb:
-                    return call_model(fb, messages)
+                    return call_model(fb, messages, attempted)
         return {"model": model, "ok": False, "text": "Error"}
 
 
@@ -65,7 +68,7 @@ def call_model(model: str, messages: list):
 # ============================================================
 def stream_model(model: str, messages: list):
     try:
-        stream = client.chat.completions.create(
+        stream = get_client().chat.completions.create(
             model=model,
             messages=messages,
             stream=True
@@ -86,30 +89,30 @@ def route_models(text: str):
 
     # Deep research override
     if "deep research" in t:
-        return [MODELS["tongyi"]], "Deep Research → Tongyi"
+        return [MODELS["perplexity"], MODELS["nemotron"]], "Deep Research → Perplexity + Nemotron"
 
     # Programming
     if any(k in t for k in ["python", "code", "script", "function", "program"]):
         return [
-            MODELS["qwen"],
-            MODELS["minimax"],
+            MODELS["nemotron"],
+            MODELS["baidu"],
             MODELS["nvidia"],
-        ], "Programming → Qwen + Minimax + NVIDIA"
+        ], "Programming → Nemotron + Baidu + NVIDIA"
 
     # Long inputs
     if len(t) > 300:
         return [
-            MODELS["deepseek"],
-            MODELS["minimax"],
+            MODELS["particle-ai"],
+            MODELS["nemotron"],
             MODELS["nvidia"],
-        ], "Long → DeepSeek + Minimax + NVIDIA"
+        ], "Long → Particle AI + Nemotron + NVIDIA"
 
     # default
     return [
-        MODELS["minimax"],
-        MODELS["deepseek"],
-        MODELS["qwen"],
         MODELS["nvidia"],
+        MODELS["perplexity"],
+        MODELS["nemotron"],
+        MODELS["baidu"],
     ], "General → Multi-model"
 
 
@@ -151,7 +154,7 @@ def ensemble(responses, lvl: str):
         {"role": "user", "content": "Provide merged final answer now."},
     ]
 
-    out = call_model(MODELS["minimax"], message)
+    out = call_model(MODELS["nvidia"], message)
     return out["text"]
 
 

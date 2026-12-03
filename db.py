@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import bcrypt
+from contextlib import contextmanager
 
 DB_PATH = os.getenv("CHAT_DB_PATH", "chat_app.db")
 
@@ -8,10 +9,14 @@ DB_PATH = os.getenv("CHAT_DB_PATH", "chat_app.db")
 # ============================================================
 # ✅ CONNECTION
 # ============================================================
+@contextmanager
 def db_conn():
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+    finally:
+        conn.close()
 
 
 # ============================================================

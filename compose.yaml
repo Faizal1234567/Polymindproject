@@ -1,0 +1,13 @@
+services:
+  polymind:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - polymind_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  polymind_data:

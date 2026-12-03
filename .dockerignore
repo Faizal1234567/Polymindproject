@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+testenv
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+*.db
+*.db-*
+conversation.pdf
+conversation.docx
+.vscode
+.idea

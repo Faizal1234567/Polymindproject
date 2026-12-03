@@ -1,66 +1,52 @@
 # Polymind
 
-Polymind is a Streamlit application that routes a question to one or more large language models (LLMs) based on its domain and Bloom's Taxonomy cognitive-complexity level. It uses OpenRouter for model access and combines multi-model results into a final response.
+Polymind is a Python and Streamlit application for comparing and combining responses from several language models through OpenRouter. Auto mode selects a small group of models using keyword and input-length rules, runs those models concurrently, ranks their responses with a simple heuristic, and asks an LLM to merge the top two.
 
 ## Features
 
-- Bloom's Taxonomy-guided query complexity assessment
-- Domain-aware routing for coding, mathematics, research, and general questions
-- Single-model and multi-model ensemble workflows
-- Response ranking and summarisation
-- Streamlit interface with authentication and chat history
-- Docker support for consistent deployment
+- Keyword-based routes for deep research, programming, long inputs, and general questions.
+- A keyword-based Bloom's Taxonomy label that influences response scoring; it does **not** select the models.
+- A manual single-model streaming mode and an Auto multi-model mode.
+- Rate-limit retries and a finite fallback chain for non-streaming model calls. Manual streaming does not use that fallback.
+- Streamlit chat, bcrypt password hashing, SQLite conversation history, and PDF/DOCX exports.
 
-## How it works
+## Routing and ranking
 
-1. The user submits a question through the Streamlit interface.
-2. Polymind analyses the query's domain and cognitive complexity.
-3. The router selects one or more suitable OpenRouter models.
-4. Selected models generate responses in parallel when needed.
-5. An ensemble stage ranks and consolidates the responses into a final answer.
+Auto selects two models for deep research, three for programming or long inputs, and four for general requests. Models are selected from the five entries in `config.py`; availability may change. Selected responses are scored mainly on length, with a keyword bonus and Bloom multiplier. This is a heuristic, not an accuracy measure or a min-max normalization. The NVIDIA model is asked to merge the top two responses and may itself use the configured fallback chain.
 
-## Requirements
+## Local setup
 
-- Python 3.10+
-- An OpenRouter API key
+Create an OpenRouter API key, then create a private `.env` file in the project root:
 
-## Setup
+```text
+OPENROUTER_API_KEY=your_key_here
+```
 
-~~~bash
-git clone https://github.com/Faizal1234567/Polymindproject.git
-cd Polymindproject
+Run with Python:
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate  # Windows
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-~~~
-
-Create a `.env` file in the project root:
-
-~~~env
-OPENROUTER_API_KEY=your_api_key_here
-~~~
-
-Then start the application:
-
-~~~bash
 streamlit run app.py
-~~~
+```
 
-## Docker
+Or use Docker Desktop:
 
-~~~bash
-docker build -t polymind .
-docker run --env-file .env -p 8501:8501 polymind
-~~~
+```powershell
+docker compose up -d --build
+```
 
-## Technology stack
+Open http://localhost:8501. See [DOCKER.md](DOCKER.md) for storage, shutdown, and optional sharing instructions. Never commit `.env`, API keys, user databases, or chat exports.
 
-- Python and Streamlit
-- OpenRouter and OpenAI-compatible APIs
-- SQLAlchemy and bcrypt
-- Pandas and NumPy
-- ReportLab and python-docx
+## Evaluation
 
-## Security
+On 3 December 2026, a 10-prompt local comparison used the same prompts for Auto and the NVIDIA Nemotron 3.5 Super VL single-model streaming mode, with a 60-second request limit. All 10 single requests returned; Auto returned 6 summaries and timed out on 4. One AI reviewer scored completed answers on correctness, completeness, and clarity; the evaluation was not fully blind. Among the six completed pairs, Auto scored higher once, tied four times, and scored lower once. This small exploratory test does not establish an accuracy improvement. [Results](evaluation/ensemble_eval_2026-12-03.csv).
 
-Keep API keys in `.env`; this file is excluded from version control.
+## Limitations
+
+Free model availability and rate limits vary. The application currently has no explicitly configured overall request deadline, so Auto may wait on a slow provider. Failed responses can still enter heuristic ranking. The 60-second timeout described above was enforced by the evaluation harness, not by the application.
+
+## Demo
+
+[Project demo video](https://lnkd.in/p/gHpRMpEy) (external LinkedIn link).

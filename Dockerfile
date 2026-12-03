@@ -29,8 +29,6 @@ RUN mkdir -p /app/data \
 # ---------- Environment variables ----------
 ENV STREAMLIT_SERVER_HEADLESS=true
 ENV STREAMLIT_SERVER_PORT=8501
-ENV STREAMLIT_SERVER_ENABLECORS=false
-ENV STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=false
 
 # SQLite DB file path
 ENV CHAT_DB_PATH=/app/data/chat.db

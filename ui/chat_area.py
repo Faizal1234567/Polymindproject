@@ -11,7 +11,6 @@ from ai_router import (
     stream_model
 )
 from exporters import export_pdf, export_doc
-from utils.loader import typing_loader
 from config import MODELS
 
 
@@ -55,8 +54,8 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
     manual_override = False
 
     if ss.force_tongyi_once:
-        picked = [MODELS["tongyi"], MODELS["deepseek"]]
-        reason = "Deep Research → Tongyi + DeepSeek"
+        picked = [MODELS["perplexity"], MODELS["nemotron"]]
+        reason = "Deep Research → Perplexity + Nemotron"
         ss.force_tongyi_once = False
         manual_override = True
 
@@ -70,8 +69,10 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
 
     st.caption(f"Routing → {reason} | Bloom → **{lvl}**")
 
-    convo_ctx = load_messages(ss.current_chat)
-    msgs_for_call = build_context(ss.system_prompt, convo_ctx, user_input)
+    # `msgs` is the history captured before the latest input was persisted.
+    # build_context appends user_input itself, so reloading here would send the
+    # same prompt twice to every model.
+    msgs_for_call = build_context(ss.system_prompt, msgs, user_input)
 
     # -------------------------------------------------------
     # MANUAL STREAMING
@@ -81,13 +82,7 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
         stream_area = placeholder.empty()
 
         loader_box = st.empty()
-        ss.stop_loader = False
-        t = threading.Thread(
-            target=typing_loader,
-            args=(loader_box, ("Thinking", "Working")),
-            daemon=True,
-        )
-        t.start()
+        loader_box.info("Thinking…")
 
         buf = ""
         for chunk in stream_model(picked[0], msgs_for_call):
@@ -96,7 +91,6 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
             buf += chunk
             stream_area.write(buf)
 
-        ss.stop_loader = True
         loader_box.empty()
 
         final_text = buf.strip() or "(no content)"
@@ -110,13 +104,7 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
     threads = []
 
     loader_box = st.empty()
-    ss.stop_loader = False
-    t = threading.Thread(
-        target=typing_loader,
-        args=(loader_box, ("Thinking", "Working")),
-        daemon=True,
-    )
-    t.start()
+    loader_box.info("Consulting selected models…")
 
     def worker(model):
         results.append(call_model(model, msgs_for_call))
@@ -129,7 +117,6 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
     for th in threads:
         th.join()
 
-    ss.stop_loader = True
     loader_box.empty()
 
     # --- Raw model outputs ---
@@ -151,7 +138,7 @@ def chat_page(ss):  # 🔴 CHANGED: removed cookies parameter
                 {"role": "system", "content": "Provide 3–6 bullet summary."},
                 {"role": "user", "content": final},
             ]
-            sum_resp = call_model(MODELS["minimax"], smsg)
+            sum_resp = call_model(MODELS["nvidia"], smsg)
             if sum_resp["text"]:
                 st.chat_message("assistant").write("**TL;DR**\n\n" + sum_resp["text"])
                 add_message(ss.current_chat, "assistant", "**TL;DR**\n\n" + sum_resp["text"])
