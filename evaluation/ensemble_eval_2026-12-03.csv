@@ -1,11 +1,11 @@
-id,question,category,single_model_name,single_rating,auto_summary_rating,auto_models_used,auto_seconds,single_seconds,auto_timed_out,rated_blind,rater
-1,What is the capital of Japan?,general,nvidia/nemotron-3.5-super-vl:free,5,5,4,7.3,6.37,no,no,AI reviewer (Codex)
-2,Explain photosynthesis in three sentences.,general,nvidia/nemotron-3.5-super-vl:free,4,3,4,13.79,6.82,no,no,AI reviewer (Codex)
-3,Compare TCP and UDP in two practical respects.,general,nvidia/nemotron-3.5-super-vl:free,5,,4,60.01,10.23,yes,no,AI reviewer (Codex)
-4,"Write a Python function that returns True if a string is a palindrome, ignoring case.",programming,nvidia/nemotron-3.5-super-vl:free,5,5,3,24.11,7.27,no,no,AI reviewer (Codex)
-5,Explain the difference between a Python list and tuple.,programming,nvidia/nemotron-3.5-super-vl:free,4,4,3,27.28,12.3,no,no,AI reviewer (Codex)
-6,Write a Python function to remove duplicates from a list while preserving order.,programming,nvidia/nemotron-3.5-super-vl:free,2,4,3,21.55,7.04,no,no,AI reviewer (Codex)
-7,Deep research: explain the difference between a randomized controlled trial and an observational study.,research,nvidia/nemotron-3.5-super-vl:free,3,,2,60.02,14.13,yes,no,AI reviewer (Codex)
-8,Deep research: describe three ways to reduce bias in a literature review.,research,nvidia/nemotron-3.5-super-vl:free,3,3,2,59.58,16.2,no,no,AI reviewer (Codex)
-9,Deep research: explain why replication matters in scientific research.,research,nvidia/nemotron-3.5-super-vl:free,4,,2,60.02,20.91,yes,no,AI reviewer (Codex)
-10,"A school is planning a community garden. It has a small courtyard, limited money, volunteers available on weekends, and students aged 10 to 14. The courtyard receives six hours of sunlight each day, but has no existing irrigation system. The team wants to grow vegetables, teach biology, reduce water use, and include students with mobility limitations. Design a practical first-semester plan covering layout, accessible paths, plant selection, watering, budget priorities, and a way to measure success.",long_input,nvidia/nemotron-3.5-super-vl:free,4,,3,60.02,38.17,yes,no,AI reviewer (Codex)
+id,question,category,single_model_name,single_rating,auto_summary_rating,auto_models_used,auto_seconds,single_seconds,auto_timed_out,rated_blind
+1,What is the capital of Japan?,general,nvidia/nemotron-3.5-super-vl:free,5,5,4,7.3,6.37,no,no
+2,Explain photosynthesis in three sentences.,general,nvidia/nemotron-3.5-super-vl:free,4,3,4,13.79,6.82,no,no
+3,Compare TCP and UDP in two practical respects.,general,nvidia/nemotron-3.5-super-vl:free,5,,4,60.01,10.23,yes,no
+4,"Write a Python function that returns True if a string is a palindrome, ignoring case.",programming,nvidia/nemotron-3.5-super-vl:free,5,5,3,24.11,7.27,no,no
+5,Explain the difference between a Python list and tuple.,programming,nvidia/nemotron-3.5-super-vl:free,4,4,3,27.28,12.3,no,no
+6,Write a Python function to remove duplicates from a list while preserving order.,programming,nvidia/nemotron-3.5-super-vl:free,2,4,3,21.55,7.04,no,no
+7,Deep research: explain the difference between a randomized controlled trial and an observational study.,research,nvidia/nemotron-3.5-super-vl:free,3,,2,60.02,14.13,yes,no
+8,Deep research: describe three ways to reduce bias in a literature review.,research,nvidia/nemotron-3.5-super-vl:free,3,3,2,59.58,16.2,no,no
+9,Deep research: explain why replication matters in scientific research.,research,nvidia/nemotron-3.5-super-vl:free,4,,2,60.02,20.91,yes,no
+10,"A school is planning a community garden. It has a small courtyard, limited money, volunteers available on weekends, and students aged 10 to 14. The courtyard receives six hours of sunlight each day, but has no existing irrigation system. The team wants to grow vegetables, teach biology, reduce water use, and include students with mobility limitations. Design a practical first-semester plan covering layout, accessible paths, plant selection, watering, budget priorities, and a way to measure success.",long_input,nvidia/nemotron-3.5-super-vl:free,4,,3,60.02,38.17,yes,no
